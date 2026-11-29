@@ -96,6 +96,10 @@ public class Request implements Payable {
     @ManyToOne
     private StaffMember paymentReceivedBy;
     private LocalDateTime paidAt;
+    /** Who last took back a payment recorded by mistake, and when (see {@link #undoPayment}). */
+    @ManyToOne
+    private StaffMember paymentUndoneBy;
+    private LocalDateTime paymentUndoneAt;
     @ManyToOne
     private StaffMember forwardedBy;
     private LocalDateTime forwardedAt;
@@ -236,6 +240,30 @@ public class Request implements Payable {
         this.updatedAt = now;
     }
 
+    /**
+     * Takes back a payment recorded by mistake. Allowed only while the ticket is still at the counter
+     * (PROCESSING), so a request that already went to the captain can never lose its payment. The request
+     * remembers who undid it and when. Undoing when nothing was paid does nothing.
+     *
+     * @throws InvalidStatusTransitionException if the ticket is not at the counter
+     */
+    public void undoPayment(StaffMember by, LocalDateTime now) {
+        if (status != RequestStatus.PROCESSING) {
+            throw new InvalidStatusTransitionException(ticketNumber, status, status,
+                    "a payment can only be undone while the ticket is at the counter");
+        }
+        if (!paid) {
+            return;
+        }
+        this.paid = false;
+        this.amountPaid = null;
+        this.paymentReceivedBy = null;
+        this.paidAt = null;
+        this.paymentUndoneBy = by;
+        this.paymentUndoneAt = now;
+        this.updatedAt = now;
+    }
+
     /** The document object, rebuilt from the stored type and purpose. */
     public Document getDocument() {
         if (document == null) {
@@ -347,6 +375,15 @@ public class Request implements Payable {
 
     public LocalDateTime getPaidAt() {
         return paidAt;
+    }
+
+    /** Who last undid a payment recorded by mistake; {@code null} if that never happened. */
+    public StaffMember getPaymentUndoneBy() {
+        return paymentUndoneBy;
+    }
+
+    public LocalDateTime getPaymentUndoneAt() {
+        return paymentUndoneAt;
     }
 
     public StaffMember getForwardedBy() {

@@ -32,6 +32,7 @@ Our team name, **Queupid**, is a mash-up of *queue* and *Cupid*: we are the matc
   <img src="design/logo/pilago-mascot-eagle-600.png" alt="PilaGo eagle mascot" height="120">
 </p>
 
+- 🌐 **Live:** <https://pilago.onrender.com> (free hosting: the first visit after a quiet spell can take a minute or two)
 - 🎨 **Design:** Figma file "PilaGo: UI/UX" (`TtV36VNpX8yrZLU2i6DKIj`)
 - 🧱 **Stack:** Java 25, Spring Boot 4.1, Thymeleaf + htmx, Spring Security, Spring Data JPA, H2 (dev) / PostgreSQL (prod)
 
@@ -70,10 +71,10 @@ A request can only move along the paths the code allows (`RequestStatus.canTrans
 | For | What you can do |
 |---|---|
 | 📱 **Residents** | Request a document in a few steps, get a ticket and QR code on your own phone, watch the status update live, find your ticket again later |
-| 🗂️ **Secretary** | Call the next ticket, verify details, record payment, put a request on hold (with a reason), skip no-shows, forward to the captain, release the document |
+| 🗂️ **Secretary** | Call the next ticket, verify details, record payment (and undo it at the counter if it was a mistake), put a request on hold (with a reason), skip no-shows, forward to the captain, release the document |
 | 🖋️ **Captain** | See everything waiting for a signature, sign one or sign all, or return a request with a note |
 | 📺 **Barangay hall** | A TV board at `/display` shows which ticket is being served |
-| 🔐 **Security** | Staff sign in with a Staff ID, roles decide what each person may do, and an account locks after 5 wrong passwords |
+| 🔐 **Security** | Staff sign in with a Staff ID, roles decide what each person may do, and a Staff ID locks for 10 minutes after 5 wrong passwords |
 | 📊 **Reports** | Download the day's requests as a CSV from the staff page |
 
 ### 📺 On the Barangay TV

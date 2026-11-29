@@ -219,7 +219,16 @@ public class StaffPage {
         StaffMember member = current.require(principal, StaffAction.RECORD_PAYMENT);
         queue.markPaid(ticket, member);
         toast(flash, "staff.toast.paid", ticket);
-        return "redirect:/staff/request/" + ticket;
+        return "redirect:/staff/request/" + ticket + "#payment"; // back to the payment box, not the top
+    }
+
+    /** Takes back a payment recorded by mistake (only while the ticket is at the counter). */
+    @PostMapping("/request/{ticket}/undo-payment")
+    public String undoPayment(@PathVariable String ticket, Principal principal, RedirectAttributes flash) {
+        StaffMember member = current.require(principal, StaffAction.RECORD_PAYMENT);
+        queue.undoPayment(ticket, member);
+        toast(flash, "staff.toast.payment-undone", ticket);
+        return "redirect:/staff/request/" + ticket + "#payment";
     }
 
     @PostMapping("/request/{ticket}/forward")

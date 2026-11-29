@@ -12,9 +12,9 @@ All three meet the 95+ target. R5 was tested on a real ticket in the Waiting sta
 
 ## Real-phone check
 
-- **Device:** iPhone 12 Pro, iOS <version>, <Safari/Chrome>
+- **Device:** iPhone 12 Pro (iOS version and browser not recorded)
 - **Text size:** largest
-- **Site tested:** pilago-sanisidro.onrender.com
+- **Site tested:** https://pilago.onrender.com (the live site)
 - **Screens checked:** landing, choose document, details, review, ticket, find ticket
 - **Result:** No cut-off or overlapping text found at the largest text size.
 
@@ -22,6 +22,6 @@ All three meet the 95+ target. R5 was tested on a real ticket in the Waiting sta
 
 | #   | Screen     | Problem                                                                           | Screenshot          | Status                                           |
 | --- | ---------- | --------------------------------------------------------------------------------- | ------------------- | ------------------------------------------------ |
-| 1   | R1 landing | "Staff login" and "Display board" links had contrast of about 4.3:1 (needs 4.5:1) | Fixed: `.pg-link` now uses `--text-brand-strong` |
+| 1   | R1 landing | "Staff login" and "Display board" links had contrast of about 4.3:1 (needs 4.5:1) | –                   | Fixed: `.pg-link` now uses `--text-brand-strong` (measured 6.99:1 after the fix) |
 
 No bugs found in the real-phone check.

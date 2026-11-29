@@ -158,6 +158,13 @@ public class RequestQueueService implements RequestQueue {
     }
 
     @Override
+    public synchronized void undoPayment(String ticket, StaffMember by) {
+        Request request = require(ticket);
+        request.undoPayment(by, now());
+        storage.save(request);
+    }
+
+    @Override
     public synchronized void forwardToCaptain(String ticket, StaffMember by) {
         Request request = require(ticket);
         request.forwardToCaptain(by, now());
@@ -246,12 +253,12 @@ public class RequestQueueService implements RequestQueue {
 
     @Override
     public synchronized List<Request> getForSignature() {
-        return withStatus(RequestStatus.FOR_SIGNATURE);
+        return priorityFirst(withStatus(RequestStatus.FOR_SIGNATURE));
     }
 
     @Override
     public synchronized List<Request> getReady() {
-        return withStatus(RequestStatus.READY);
+        return priorityFirst(withStatus(RequestStatus.READY));
     }
 
     @Override
@@ -302,6 +309,12 @@ public class RequestQueueService implements RequestQueue {
             return a.isPriority();
         }
         return a.getDailySequence() < b.getDailySequence();
+    }
+
+    /** Seniors and PWD first, then by ticket number: the same order as the waiting line. */
+    private static List<Request> priorityFirst(List<Request> requests) {
+        requests.sort((a, b) -> comesBefore(a, b) ? -1 : comesBefore(b, a) ? 1 : 0);
+        return requests;
     }
 
     private void leaveLineAndCounter(Request request) {

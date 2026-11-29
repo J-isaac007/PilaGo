@@ -79,6 +79,12 @@ public interface RequestQueue {
         markPaid(ticket, null);
     }
 
+    /**
+     * Takes back a payment recorded by mistake, remembering who did it. Only while the ticket is at the
+     * counter (PROCESSING); after Forward the payment can no longer be undone.
+     */
+    void undoPayment(String ticket, StaffMember by);
+
     /** PROCESSING → FOR_SIGNATURE. Fails if a fee is due and not paid. */
     void forwardToCaptain(String ticket, StaffMember by);
 
@@ -138,10 +144,10 @@ public interface RequestQueue {
     /** ON_HOLD tickets, oldest first. */
     List<Request> getOnHold();
 
-    /** FOR_SIGNATURE tickets, oldest first. */
+    /** FOR_SIGNATURE tickets: seniors and PWD first, then by ticket number (like the waiting line). */
     List<Request> getForSignature();
 
-    /** READY tickets, oldest first. */
+    /** READY tickets: seniors and PWD first, then by ticket number (like the waiting line). */
     List<Request> getReady();
 
     /** Every ticket issued today, in the order issued, whatever its status (staff search, summary). */

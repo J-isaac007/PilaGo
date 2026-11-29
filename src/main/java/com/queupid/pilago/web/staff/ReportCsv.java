@@ -20,7 +20,7 @@ import com.queupid.pilago.model.request.RequestStatus;
 public class ReportCsv {
 
     public static final String HEADER = "ticket,name,document,purpose,status,fee,paid,issued,called,released,"
-            + "called_by,payment_received_by,forwarded_by,returned_by,signed_by,released_by";
+            + "called_by,payment_received_by,forwarded_by,returned_by,signed_by,released_by,payment_undone_by";
 
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
@@ -55,7 +55,8 @@ public class ReportCsv {
                     staffId(request.getForwardedBy()),
                     staffId(request.getReturnedBy()),
                     staffId(request.getSignedBy()),
-                    staffId(request.getReleasedBy()))).append("\r\n");
+                    staffId(request.getReleasedBy()),
+                    staffId(request.getPaymentUndoneBy()))).append("\r\n");
         }
         return csv.toString();
     }
