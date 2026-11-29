@@ -19,10 +19,11 @@
         <div><b>PilaGo</b><small>Brgy. San Isidro</small></div>
       </div>
       <div class="tv-right">
-  <div class="tv-clock"><b id="time">9:41 AM</b><small id="date">Tuesday, Nov 3, 2026</small></div>
-  <button id="sound-btn" class="tv-sound" type="button" th:text="${@bi.t('display.sound-on')}">Turn on sound</button>
-  <span id="sound-done" style="display:none" th:text="${@bi.t('display.sound-done')}">Sound on</span>
-</div>
+        <div class="tv-clock"><b id="time">9:41 AM</b><small id="date">Tuesday, Nov 3, 2026</small></div>
+        <!-- Sound on/off for the spoken announcements (js/board.js swaps the label) -->
+        <button id="sound-btn" class="tv-sound" type="button" th:text="${@bi.t('display.sound-on')}">Turn on sound</button>
+        <span id="sound-off" hidden th:text="${@bi.t('display.sound-off')}">Turn off sound</span>
+      </div>
     </header>
 
     <!-- Polled every 3 s: only this fragment is re-rendered by GET /display/board -->

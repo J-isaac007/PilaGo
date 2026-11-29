@@ -65,11 +65,21 @@
     if (soundOn) speak("Now serving " + spellOut(number) + ", Counter " + counter);
   }
 
+  // The button turns the announcements on and off. Its label always says what a click will do.
+  const labelOn = btn.textContent.trim();                                   // "Turn on sound"
+  const labelOff = document.getElementById("sound-off").textContent.trim(); // "Turn off sound"
+  btn.setAttribute("aria-pressed", "false");
+
   btn.addEventListener("click", function () {
-    soundOn = true;
-    btn.textContent = document.getElementById("sound-done").textContent;
-    btn.classList.add("tv-sound--on");
-    speak(" ");   // this click is the user gesture that unlocks speech
+    soundOn = !soundOn;
+    btn.textContent = soundOn ? labelOff : labelOn;
+    btn.setAttribute("aria-pressed", String(soundOn));
+    btn.classList.toggle("tv-sound--on", soundOn);
+    if (soundOn) {
+      speak(" ");   // this click is the user gesture that unlocks speech
+    } else if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();   // stop an announcement that is still speaking
+    }
   });
 
   document.body.addEventListener("htmx:load", check);   // runs after every swap
