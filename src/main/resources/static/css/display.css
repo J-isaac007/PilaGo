@@ -44,7 +44,7 @@ body.tv { height: 100vh; overflow: hidden; display: grid; grid-template-rows: au
 @keyframes tv-flash { 50% { opacity: .2; } }
 .tv-sound { font: inherit; font-weight: 800; padding: .5rem 1rem; border-radius: 999px;
             border: 2px solid currentColor; background: transparent; color: inherit; cursor: pointer; }
-.tv-sound--on { opacity: .6; }
+.tv-sound--on { background: rgba(255, 255, 255, .18); } /* sound is on: filled, not faded (faded looks disabled) */
 @media (prefers-reduced-motion: reduce) { .tv-hero--flash { animation: none; } }
 .tv-right { display: flex; align-items: center; gap: 1.5rem; }
 .tv-foot { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }

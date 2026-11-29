@@ -1,8 +1,10 @@
 // "Your turn" alert: chime + vibration + tab title, once, when the ticket becomes called.
+// The chime and vibration only happen while sound is on; the tab title always changes.
 (function () {
   const originalTitle = document.title;
   let wasCalled = null;   // null = haven't looked yet
   let audioCtx = null;
+  let soundOn = false;
 
   const btn = document.getElementById("sound-btn");
   const titleText = document.getElementById("turn-title").textContent.trim();
@@ -43,23 +45,33 @@
 
     if (called) {
       document.title = titleText;
-      chime();
-      vibrate();
+      if (soundOn) {
+        chime();
+        vibrate();
+      }
     } else {
       document.title = originalTitle;
     }
   }
 
+  // The button turns the alert sound on and off. Its label always says what a tap will do.
   if (btn) {
+    const labelOn = btn.textContent.trim();                                   // "Turn on sound"
+    const labelOff = document.getElementById("sound-off").textContent.trim(); // "Turn off sound"
+    btn.setAttribute("aria-pressed", "false");
+
     btn.addEventListener("click", function () {
+      soundOn = !soundOn;
+      btn.textContent = soundOn ? labelOff : labelOn;
+      btn.setAttribute("aria-pressed", String(soundOn));
+      if (!soundOn) return;
       const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      audioCtx = audioCtx || new AC();
-      audioCtx.resume();                 // this tap unlocks sound
-      chime();                           // plays once so the resident hears it works
+      if (AC) {
+        audioCtx = audioCtx || new AC();
+        audioCtx.resume();               // this tap unlocks sound
+        chime();                         // plays once so the resident hears it works
+      }
       vibrate();
-      btn.textContent = document.getElementById("sound-done").textContent;
-      btn.disabled = true;
     });
   }
 

@@ -91,7 +91,8 @@
             </section>
 
             <div class="pg-stack">
-              <!-- hx-preserve: the refresh keeps this button as it is, so "Sound on" stays after a tap -->
+              <!-- Sound on/off for the "Your turn" alert. hx-preserve: the refresh keeps this button as it is,
+                   so its on/off state survives (js/ticket-alert.js swaps the label) -->
               <button id="sound-btn" class="pg-btn pg-btn--lg pg-btn--secondary pg-btn--block" type="button" th:if="${active}"
                       hx-preserve th:text="${@bi.t('resident.ticket.sound-on')}">Turn on sound</button>
               <button class="pg-btn pg-btn--lg pg-btn--secondary pg-btn--block" type="button" th:if="${active}"
@@ -103,7 +104,7 @@
           </div>
         </div>
       </div>
-      <span id="sound-done" hidden th:text="${@bi.t('resident.ticket.sound-done')}">Sound on</span>
+      <span id="sound-off" hidden th:text="${@bi.t('resident.ticket.sound-off')}">Turn off sound</span>
       <span id="turn-title" hidden th:text="${@bi.t('resident.ticket.your-turn')}">Your turn!</span>
     </main>
 
