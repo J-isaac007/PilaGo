@@ -70,6 +70,42 @@ class RequestQueueServiceTest {
     }
 
     @Test
+    void aPaymentCanBeUndoneOnlyAtTheCounter() {
+        queue.addRequest(new RequestForm(DocumentType.BARANGAY_CLEARANCE, Purpose.EMPLOYMENT,
+                "Ana", 23, "Alangilan", 5, 0, false, false)); // C-001, ₱50
+        queue.callNext();
+        queue.markPaid("C-001");
+        queue.undoPayment("C-001", null);
+        Request request = queue.findByTicket("C-001").orElseThrow();
+        assertThat(request.isPaid()).isFalse();
+        assertThat(request.getAmountPaid()).isNull();
+        assertThat(request.getPaymentUndoneAt()).isNotNull();
+        assertThat(queue.getDailySummary().getFeesCollected()).isEqualByComparingTo("0");
+        assertThatThrownBy(() -> queue.forwardToCaptain("C-001")).isInstanceOf(InvalidStatusTransitionException.class);
+
+        queue.markPaid("C-001");
+        queue.forwardToCaptain("C-001");
+        assertThatThrownBy(() -> queue.undoPayment("C-001", null)) // already with the captain
+                .isInstanceOf(InvalidStatusTransitionException.class);
+        assertThat(request.isPaid()).isTrue();
+    }
+
+    @Test
+    void forSignatureAndReadyListSeniorsAndPwdFirst() {
+        add("Regular", 30, false);       // C-001, issued first
+        add("Senior", 70, false);        // S-002
+        queue.callNext();                // S-002 (priority)
+        queue.forwardToCaptain("S-002");
+        queue.callNext();                // C-001
+        queue.forwardToCaptain("C-001");
+        assertThat(queue.getForSignature()).extracting(Request::getTicketNumber).containsExactly("S-002", "C-001");
+
+        queue.sign("C-001");             // the regular ticket is signed first
+        queue.sign("S-002");
+        assertThat(queue.getReady()).extracting(Request::getTicketNumber).containsExactly("S-002", "C-001");
+    }
+
+    @Test
     void shortResidencyStartsOnHoldAndVerifyKeepsItsPlace() {
         add("A", 30, false); // C-001
         Request newcomer = queue.addRequest(new RequestForm(DocumentType.BARANGAY_CLEARANCE, Purpose.OTHER,

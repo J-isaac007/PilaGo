@@ -31,9 +31,9 @@ class ReportCsvTest {
         String[] lines = csv.render(List.of(ticket("Santos, Ana R."))).split("\r\n");
         assertThat(lines).hasSize(2);
         assertThat(lines[0]).isEqualTo("\uFEFFticket,name,document,purpose,status,fee,paid,issued,called,released,"
-                + "called_by,payment_received_by,forwarded_by,returned_by,signed_by,released_by");
+                + "called_by,payment_received_by,forwarded_by,returned_by,signed_by,released_by,payment_undone_by");
         assertThat(lines[1]).isEqualTo(
-                "C-001,\"Santos, Ana R.\",\"Barangay Clearance\",\"Employment\",WAITING,50.00,false,2026-11-16 09:00:00,,,,,,,,");
+                "C-001,\"Santos, Ana R.\",\"Barangay Clearance\",\"Employment\",WAITING,50.00,false,2026-11-16 09:00:00,,,,,,,,,");
     }
 
     @Test
@@ -44,13 +44,15 @@ class ReportCsvTest {
         Request request = ticket("Cruz, Ben");
         request.call(secretary, nine.plusMinutes(5));
         request.markAsPaid(secretary, nine.plusMinutes(6));
-        request.forwardToCaptain(secretary, nine.plusMinutes(7));
+        request.undoPayment(secretary, nine.plusMinutes(6));   // recorded by mistake
+        request.markAsPaid(secretary, nine.plusMinutes(7));
+        request.forwardToCaptain(secretary, nine.plusMinutes(8));
         request.sign(captain, nine.plusMinutes(20));
         request.release(secretary, nine.plusMinutes(30));
 
         String row = csv.render(List.of(request)).split("\r\n")[1];
         assertThat(row).endsWith(",RELEASED,50.00,true,2026-11-16 09:00:00,2026-11-16 09:05:00,2026-11-16 09:30:00,"
-                + "\"SEC-001\",\"SEC-001\",\"SEC-001\",,\"CAP-001\",\"SEC-001\"");
+                + "\"SEC-001\",\"SEC-001\",\"SEC-001\",,\"CAP-001\",\"SEC-001\",\"SEC-001\"");
     }
 
     @Test

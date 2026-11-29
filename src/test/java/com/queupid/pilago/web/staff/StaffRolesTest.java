@@ -173,6 +173,31 @@ class StaffRolesTest {
     }
 
     @Test
+    void aPaymentRecordedByMistakeCanBeUndoneAtTheCounter() throws Exception {
+        // C-003 is at the counter in the sample day; get to C-006, a ₱50 clearance
+        mvc.perform(post("/staff/request/C-003/forward").with(SECRETARY).with(csrf()));
+        mvc.perform(post("/staff/call-next").with(SECRETARY).with(csrf())); // P-005
+        mvc.perform(post("/staff/request/P-005/forward").with(SECRETARY).with(csrf()));
+        mvc.perform(post("/staff/call-next").with(SECRETARY).with(csrf())); // S-008
+        mvc.perform(post("/staff/request/S-008/forward").with(SECRETARY).with(csrf()));
+        mvc.perform(post("/staff/call-next").with(SECRETARY).with(csrf())); // C-006
+
+        mvc.perform(post("/staff/request/C-006/pay").with(SECRETARY).with(csrf()))
+                .andExpect(redirectedUrl("/staff/request/C-006#payment")); // back to the payment box
+        mvc.perform(get("/staff/request/C-006").with(SECRETARY))
+                .andExpect(content().string(containsString("Undo payment")));
+        mvc.perform(post("/staff/request/C-006/undo-payment").with(CAPTAIN).with(csrf()))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/staff/request/C-006/undo-payment").with(SECRETARY).with(csrf()))
+                .andExpect(redirectedUrl("/staff/request/C-006#payment"))
+                .andExpect(flash().attribute("toast", "Payment for C-006 undone."));
+        mvc.perform(get("/staff/request/C-006").with(SECRETARY))
+                .andExpect(content().string(containsString("Mark payment received")))
+                .andExpect(content().string(containsString("Payment undone by")))
+                .andExpect(content().string(containsString("Maria Santos (SEC-001)")));
+    }
+
+    @Test
     void unpaidClearanceCannotBeForwardedAndHoldNeedsAReason() throws Exception {
         // finish C-003 so the next ticket can be called
         mvc.perform(post("/staff/request/C-003/forward").with(SECRETARY).with(csrf()));

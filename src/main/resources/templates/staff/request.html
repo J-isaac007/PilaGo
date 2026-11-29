@@ -62,7 +62,7 @@
           </section>
 
           <!-- Fee, payment and the next step -->
-          <section class="st-card st-panel">
+          <section class="st-card st-panel" id="payment">
             <h2 th:text="${@bi.t('staff.fee')}">Fee &amp; payment</h2>
             <div class="st-fee">
               <span><span th:text="${@bi.t(ticket.documentType.messageKey)}">Clearance</span> ·
@@ -78,6 +78,10 @@
                   <span><b th:text="${@bi.t('staff.paid')} + ' · ' + ${@bi.peso(ticket.amountPaid)}">Payment received · ₱50.00</b>
                     <span class="pg-muted" th:text="${@bi.t('staff.paid.note')}">Cash at the counter</span></span>
                 </div>
+                <!-- Recorded by mistake? Only possible while the ticket is at the counter. -->
+                <form th:if="${ticket.paid}" th:action="@{/staff/request/{t}/undo-payment(t=${ticket.ticketNumber})}" method="post">
+                  <button class="pg-btn pg-btn--secondary" type="submit" th:text="${@bi.t('staff.undo-payment')}">Undo payment</button>
+                </form>
                 <form th:unless="${ticket.paid}" th:action="@{/staff/request/{t}/pay(t=${ticket.ticketNumber})}" method="post">
                   <button class="pg-card st-paid" type="submit">
                     <span class="st-box" aria-hidden="true"></span>

@@ -6,11 +6,11 @@ Plain answers for the staff and captain side, in my own words.
 
 The staff and captain side and the security: the staff login, the secretary dashboard and process page, the captain's sign list, the role limits, the error pages and the tests for them. I also added the login lock (P3), the report download (P4), the captain's Return to secretary screen (P1), and fixes after the Render test.
 
-Honest split: Isaac wrote the model and queue rules for P1 and P2 (the new status move, the returnToSecretary method, and the fields that remember who did each step). I built what the staff and captain actually see and press, and the tests for it.
+Honest split: Isaac wrote the model and queue rules for P1 (the new status move and the returnToSecretary method), and I built what the staff and captain see and press, with the tests. For P2 I wrote the first version (#19), which saved the staff member's name. Isaac then linked each step to the staff account and added payment, return and release (#20). After my Render test, Isaac also fixed the three problems I found (undo payment, and Senior and PWD first in two lists).
 
 ## What can each role do?
 
-The secretary calls residents, records payment, forwards requests to the captain, puts requests on hold, verifies, skips and releases. The captain views the For signature list, signs, and returns a request to the secretary. There are two checks. First, Spring Security stops a role from opening the wrong pages: a captain opening /staff gets 403 (access denied), and anyone not logged in goes to the login page. Second, every action asks the signed-in staff member whether that action is allowed for them.
+The secretary calls residents, records payment (and can undo it while the ticket is at the counter), forwards requests to the captain, puts requests on hold, verifies, skips and releases. The captain views the For signature list, signs, and returns a request to the secretary. There are two checks. First, Spring Security stops a role from opening the wrong pages: a captain opening /staff gets 403 (access denied), and anyone not logged in goes to the login page. Second, every action asks the signed-in staff member whether that action is allowed for them.
 
 ## How does the second check work? (roles and polymorphism)
 
@@ -30,7 +30,7 @@ The captain can send a request from For signature back to On hold, with a reason
 
 ## What does P2 (Processed by, Signed by) do, and where is encapsulation?
 
-Request remembers who called it, received the payment, forwarded, returned, signed and released it, and when. Those fields are private and have no setters. Only the request's own methods (call, forwardToCaptain, sign, release) fill them in, so nobody can write a wrong name from outside. The captain's details and the process page show them.
+Request remembers who called it, received the payment (and who undid a payment by mistake), forwarded, returned, signed and released it, and when. Each "who" is a link to the staff member's account (a StaffMember object, an association between two classes), not a copy of their name, so the Staff ID stays known even if a name changes. Those fields are private and have no setters. Only the request's own methods (call, markAsPaid, undoPayment, forwardToCaptain, returnToSecretary, sign, release) fill them in, so nothing outside can change them. The captain's details, the process page ("Maria Santos (SEC-001) · Nov 24, 9:15 AM") and the CSV report (Staff IDs) show them.
 
 ## How does the login lock work? (P3)
 
@@ -46,7 +46,7 @@ The report loops through today's tickets and writes one line for each. Text fiel
 
 ## What did the Render test find, and what did you fix?
 
-Three things: there was no way to undo a payment recorded by mistake, and Senior and PWD tickets were not first in the captain's For signature list and the secretary's Ready for release list. The fix adds an Undo payment button that works only while the ticket is at the counter, and sorts those two lists with Seniors and PWD first. If asked, say these fixes are on the feature/staff-fixes branch until they are merged.
+Three things: there was no way to undo a payment recorded by mistake, and Senior and PWD tickets were not first in the captain's For signature list and the secretary's Ready for release list. The fixes (made by Isaac and merged): an Undo payment button that works only while the ticket is at the counter, never after Forward, and records who undid it; and both lists now put Seniors and PWD first, the same order as the waiting line. Automated tests cover both.
 
 ## How did you test it?
 

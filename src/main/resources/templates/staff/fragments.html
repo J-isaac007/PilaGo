@@ -19,7 +19,7 @@
     <!-- Staff header: logo, who is logged in, Log out -->
     <header class="pg-header" th:fragment="header">
       <a class="pg-header__brand" th:href="${me.role == 'CAPTAIN'} ? @{/captain} : @{/staff}">
-       <img th:src="@{/img/pilago-logo-white.svg}" alt="" />
+        <img th:src="@{/img/pilago-logo-white.svg}" alt="" />
         <span><b>PilaGo</b><small>Brgy. San Isidro</small></span>
       </a>
       <div class="st-user">
@@ -65,6 +65,7 @@
     <th:block th:fragment="attribution(request)">
       <div th:replace="~{staff/fragments :: doneBy('staff.called-by', ${request.calledBy}, ${request.calledAt})}"></div>
       <div th:replace="~{staff/fragments :: doneBy('staff.paid-to', ${request.paymentReceivedBy}, ${request.paidAt})}"></div>
+      <div th:replace="~{staff/fragments :: doneBy('staff.payment-undone-by', ${request.paymentUndoneBy}, ${request.paymentUndoneAt})}"></div>
       <div th:replace="~{staff/fragments :: doneBy('staff.processed-by', ${request.forwardedBy}, ${request.forwardedAt})}"></div>
       <div th:replace="~{staff/fragments :: doneBy('staff.returned-by', ${request.returnedBy}, ${request.returnedAt})}"></div>
       <div th:replace="~{staff/fragments :: doneBy('staff.signed-by', ${request.signedBy}, ${request.signedAt})}"></div>
