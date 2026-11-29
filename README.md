@@ -1,19 +1,143 @@
-# PilaGo
+<p align="center">
+  <img src="design/readme/banner.svg" alt="PILAGO-OS v1.0.0 — Team Queupid (CS 2101)" width="100%">
+</p>
 
-Barangay document ticketing and queue system. Residents get a ticket on their own phone for a barangay clearance, certificate of indigency or certificate of residency. The secretary calls tickets (seniors and PWD first), the captain signs, and a TV board shows who is being served.
+# 🏹 PilaGo: Barangay Document Ticketing & Queue System
 
-Team Queupid · CS-2101 · OOP 101 · Batangas State University
+> 🎓 **Batangas State University — The National Engineering University** · College of Informatics and Computing Sciences, Computer Science Department
+> 📘 OOP 101: Object-Oriented Programming · CS 2101 · 1st Semester, AY 2026-2027
 
-- Design: Figma file "PilaGo: UI/UX" (`TtV36VNpX8yrZLU2i6DKIj`)
-- Stack: Java 25, Spring Boot 4.1, Thymeleaf + htmx, Spring Security, Spring Data JPA, H2 (dev) / PostgreSQL (prod)
+<p align="center">
+  <img alt="Java 25" src="https://img.shields.io/badge/JAVA_25-a8203f?style=flat-square&logo=openjdk&logoColor=white">
+  <img alt="Spring Boot 4.1" src="https://img.shields.io/badge/SPRING_BOOT_4.1-ff5c7a?style=flat-square&logo=springboot&logoColor=white">
+  <img alt="Thymeleaf" src="https://img.shields.io/badge/THYMELEAF-d93a5a?style=flat-square&logo=thymeleaf&logoColor=white">
+  <img alt="htmx" src="https://img.shields.io/badge/HTMX-8a5f34?style=flat-square">
+  <img alt="PostgreSQL" src="https://img.shields.io/badge/POSTGRESQL-3b4a8a?style=flat-square&logo=postgresql&logoColor=white">
+  <img alt="Docker" src="https://img.shields.io/badge/DOCKER-2f6fa8?style=flat-square&logo=docker&logoColor=white">
+</p>
 
-## Run it
+<p align="center"><img src="design/readme/divider.svg" alt="" width="100%"></p>
+
+## 💌 What is PilaGo?
+
+*Pila* means "line" in Filipino. **PilaGo** keeps the line moving.
+
+Residents get a ticket on their own phone for a **barangay clearance**, **certificate of indigency** or **certificate of residency**. The secretary calls tickets (seniors and PWD first), the captain signs, and a TV board shows who is being served. No more crowding the barangay hall wondering when your turn will come.
+
+Our team name, **Queupid**, is a mash-up of *queue* and *Cupid*: we are the matchmaker between residents and their documents. 💘
+
+<p align="center">
+  <img src="design/logo/pilago-logo-color-512.png" alt="PilaGo logo" height="120">
+  &nbsp;&nbsp;&nbsp;
+  <img src="design/logo/pilago-mascot-eagle-600.png" alt="PilaGo eagle mascot" height="120">
+</p>
+
+- 🎨 **Design:** Figma file "PilaGo: UI/UX" (`TtV36VNpX8yrZLU2i6DKIj`)
+- 🧱 **Stack:** Java 25, Spring Boot 4.1, Thymeleaf + htmx, Spring Security, Spring Data JPA, H2 (dev) / PostgreSQL (prod)
+
+<p align="center"><img src="design/readme/divider.svg" alt="" width="100%"></p>
+
+## 🎟️ Follow a Ticket
+
+<p align="center">
+  <img src="design/readme/journey.svg" alt="Animation: a ticket travels from the resident to the secretary, to the captain, and is released" width="100%">
+</p>
+
+Every ticket has a letter that says which line it belongs to. **Seniors and PWD are served before regular tickets**; inside each line it is first come, first served.
+
+| Ticket | Line | Served |
+|:---:|---|---|
+| `S-004` | Senior | Priority |
+| `P-005` | PWD | Priority |
+| `C-007` | Regular | After priority tickets |
+
+A request can only move along the paths the code allows (`RequestStatus.canTransitionTo`), so it can never jump to a wrong state:
+
+| Status | What it means |
+|---|---|
+| ⏳ **Waiting** | In line, not called yet |
+| 🛠️ **Processing** | The secretary is working on it |
+| ✋ **On hold** | Something needs fixing; the hold reason tells the resident what |
+| ✍️ **For signature** | Forwarded to the captain |
+| 📦 **Ready** | Signed and ready for release |
+| ✅ **Released** | Handed over to the resident |
+| 🚫 **Skipped** | The resident did not show up when called |
+
+<p align="center"><img src="design/readme/divider.svg" alt="" width="100%"></p>
+
+## ✨ What It Does
+
+| For | What you can do |
+|---|---|
+| 📱 **Residents** | Request a document in a few steps, get a ticket and QR code on your own phone, watch the status update live, find your ticket again later |
+| 🗂️ **Secretary** | Call the next ticket, verify details, record payment, put a request on hold (with a reason), skip no-shows, forward to the captain, release the document |
+| 🖋️ **Captain** | See everything waiting for a signature, sign one or sign all, or return a request with a note |
+| 📺 **Barangay hall** | A TV board at `/display` shows which ticket is being served |
+| 🔐 **Security** | Staff sign in with a Staff ID, roles decide what each person may do, and an account locks after 5 wrong passwords |
+| 📊 **Reports** | Download the day's requests as a CSV from the staff page |
+
+### 📺 On the Barangay TV
+
+<p align="center">
+  <img src="design/readme/board.svg" alt="Animation: the TV board cycles through the tickets being served" width="520">
+</p>
+
+<p align="center"><img src="design/readme/divider.svg" alt="" width="100%"></p>
+
+## 🧬 OOP, Where You Can Actually See It
+
+| Pillar | Where you can see it |
+|---|---|
+| **Abstraction** | `Document`, `Person` and `StaffMember` are abstract. The pages only talk to the `RequestQueue` interface and never see how the queue works inside. `RequestStorage` and `Payable` are interfaces too. |
+| **Inheritance** | `Resident` and `StaffMember` extend `Person`. `BarangaySecretary` and `BarangayCaptain` extend `StaffMember`. `BarangayClearance`, `CertificateOfIndigency` and `CertificateOfResidency` extend `Document`. |
+| **Polymorphism** | Each document overrides `getFee(Purpose)` and its requirements, and each staff subclass decides which `StaffAction`s it may do, so the rest of the code never asks "which kind is it?". `RequestStorage` is saved by `JpaRequestStorage` (H2 / PostgreSQL) or `InMemoryRequestStorage` (tests). |
+| **Encapsulation** | The queue state stays inside `RequestQueueService`. Status changes go through `RequestStatus.canTransitionTo`, so a request can never reach an invalid state. |
+
+<p align="center"><img src="design/readme/divider.svg" alt="" width="100%"></p>
+
+## 💘 Meet the Matchmakers
+
+<p align="center"><i>Three people, one queue. Each ticket below is a member of Team Queupid.</i></p>
+
+<!--
+  🎮 PIXEL CHARACTER WINDOWS
+  Each ticket has an arched window that says "PIXEL HERO COMING SOON".
+  To put a character in it, open a terminal in design/readme/team/ and run:
+
+      python embed-character.py isaac    path/to/isaac-sprite.png
+      python embed-character.py carryl   path/to/carryl-sprite.png
+      python embed-character.py precious path/to/precious-sprite.gif
+
+  PNG, GIF (animated is fine) and JPG work. Nothing else in this README needs to change.
+  Names, roles and the four lines on each ticket are plain text inside design/readme/team/<name>.svg,
+  so you can edit them there (for example to add full names).
+-->
+
+<p align="center">
+  <img src="design/readme/team/isaac.svg" alt="Isaac — Core, Queue & Storage" width="280">
+  <img src="design/readme/team/carryl.svg" alt="Carryl — Resident Pages & TV Board" width="280">
+  <img src="design/readme/team/precious.svg" alt="Precious — Staff, Captain & Security" width="280">
+</p>
+
+<p align="center"><img src="design/readme/divider.svg" alt="" width="100%"></p>
+
+## 🏃 Try It on Your Laptop
 
 ```bash
 ./mvnw spring-boot:run        # Windows: mvnw.cmd spring-boot:run
 ```
 
-Open http://localhost:8080. Dev staff logins: `SEC-001` / `secretary123`, `CAP-001` / `captain123`. The H2 console is at `/h2-console` (JDBC URL `jdbc:h2:file:./data/pilago`).
+Open <http://localhost:8080>.
+
+| Page | Address |
+|---|---|
+| Resident home | `/` |
+| TV board | `/display` |
+| Staff login | `/login` |
+| Secretary desk | `/staff` |
+| Captain's list | `/captain` |
+
+Dev staff logins (development only): `SEC-001` / `secretary123`, `CAP-001` / `captain123`. The H2 console is at `/h2-console` (JDBC URL `jdbc:h2:file:./data/pilago`).
 
 Tickets are saved in `./data/` (git-ignored), so they survive a restart. On a new day the dev profile fills the empty queue with the Figma sample day. To start over, stop the app and delete the `data/` folder.
 
@@ -23,7 +147,27 @@ Run the tests:
 ./mvnw verify
 ```
 
-## Who owns what
+## 🗺️ Where Things Live
+
+```text
+src/main/java/com/queupid/pilago/
+├── model/       person · document · request     ← the OOP core
+├── service/     RequestQueue + RequestQueueService (the queue engine)
+├── storage/     RequestStorage → JPA (H2 / PostgreSQL) or in memory
+├── web/         resident · staff · captain · display · qr
+├── security/    login lockout
+├── config/      security, seeding, time
+└── exception/   one class for each thing that can go wrong
+```
+
+<p align="center"><img src="design/readme/divider.svg" alt="" width="100%"></p>
+
+## 📚 For Teammates
+
+<details>
+<summary><b>Who owns what</b></summary>
+
+<br>
 
 | Part | Owner | Folders |
 |---|---|---|
@@ -33,7 +177,12 @@ Run the tests:
 
 All packages live under `src/main/java/com/queupid/pilago/`.
 
-## The queue contract
+</details>
+
+<details>
+<summary><b>The queue contract</b></summary>
+
+<br>
 
 Pages talk to the queue only through [`RequestQueue`](src/main/java/com/queupid/pilago/service/RequestQueue.java). Inject the interface:
 
@@ -64,7 +213,12 @@ Useful model methods for templates:
 - `request.holdReason.messageKey`, `request.holdNote`
 - `request.document.requirements` (message keys)
 
-## Page text
+</details>
+
+<details>
+<summary><b>Page text</b></summary>
+
+<br>
 
 The app is English-only and matches the Figma (it was English and Filipino side by side until 2026-11-23). Every label lives in a messages file, for example `status.waiting=Waiting`, and templates print it with `${@bi.t('status.waiting')}`.
 
@@ -72,7 +226,12 @@ The app is English-only and matches the Figma (it was English and Filipino side 
 - Shared words are in `messages.properties`.
 - A test fails if a text is empty or a Filipino `.fil` key comes back.
 
-## Deploy (Render + Neon)
+</details>
+
+<details>
+<summary><b>Deploy (Render + Neon)</b></summary>
+
+<br>
 
 The app runs on [Render](https://render.com)'s free plan from the `Dockerfile`, with a free [Neon](https://neon.tech) PostgreSQL database. Both need an account, which the team lead creates. Secrets are typed into Render and never committed.
 
@@ -95,9 +254,22 @@ The app runs on [Render](https://render.com)'s free plan from the `Dockerfile`, 
 
 Every merge to `main` deploys again. The free plan sleeps after 15 minutes without visits, so the first visit after a while takes about a minute. The TV board's refresh keeps it awake during office hours.
 
-## How we work
+</details>
+
+<details>
+<summary><b>How we work</b></summary>
+
+<br>
 
 1. Branch from `main`: `feature/<part>-<thing>`, for example `feature/resident-wizard`.
 2. Open small PRs, at least two a week. Name the Figma screen (for example "R2 · Step 1") and attach a phone and a desktop screenshot.
 3. Isaac reviews and merges. CI (`./mvnw verify`) must pass.
 4. Need something from the queue that isn't in the contract? Ask Isaac; don't work around it.
+
+</details>
+
+<p align="center"><img src="design/readme/divider.svg" alt="" width="100%"></p>
+
+<p align="center">
+  <sub>Take a number. Find your match. 💘 &nbsp;·&nbsp; <b>Team Queupid</b></sub>
+</p>
