@@ -102,7 +102,7 @@ A request can only move along the paths the code allows (`RequestStatus.canTrans
 
 <!--
   🎮 PIXEL CHARACTER WINDOWS
-  Each ticket has an arched window that shows the member's initial for now.
+  Each ticket has an arched window that says "PIXEL HERO COMING SOON".
   To put a character in it, open a terminal in design/readme/team/ and run:
 
       python embed-character.py isaac    path/to/isaac-sprite.png
@@ -116,7 +116,7 @@ A request can only move along the paths the code allows (`RequestStatus.canTrans
 
 <p align="center">
   <img src="design/readme/team/isaac.svg" alt="Isaac — Core, Queue & Storage" width="280">
-  <img src="design/readme/team/carryl.svg" alt="Carryl — Design, Resident & TV Board" width="280">
+  <img src="design/readme/team/carryl.svg" alt="Carryl — Resident Pages & TV Board" width="280">
   <img src="design/readme/team/precious.svg" alt="Precious — Staff, Captain & Security" width="280">
 </p>
 
