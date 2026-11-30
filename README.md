@@ -20,11 +20,11 @@
 
 ## 💌 What is PilaGo?
 
-*Pila* means "line" in Filipino. **PilaGo** keeps the line moving.
+_Pila_ means "line" in Filipino. **PilaGo** keeps the line moving.
 
 Residents get a ticket on their own phone for a **barangay clearance**, **certificate of indigency** or **certificate of residency**. The secretary calls tickets (seniors and PWD first), the captain signs, and a TV board shows who is being served. No more crowding the barangay hall wondering when your turn will come.
 
-Our team name, **Queupid**, is a mash-up of *queue* and *Cupid*: we are the matchmaker between residents and their documents. 💘
+Our team name, **Queupid**, is a mash-up of _queue_ and _Cupid_: we are the matchmaker between residents and their documents. 💘
 
 <p align="center">
   <img src="design/logo/pilago-logo-color-512.png" alt="PilaGo logo" height="120">
@@ -46,36 +46,36 @@ Our team name, **Queupid**, is a mash-up of *queue* and *Cupid*: we are the matc
 
 Every ticket has a letter that says which line it belongs to. **Seniors and PWD are served before regular tickets**; inside each line it is first come, first served.
 
-| Ticket | Line | Served |
-|:---:|---|---|
-| `S-004` | Senior | Priority |
-| `P-005` | PWD | Priority |
+| Ticket  | Line    | Served                 |
+| :-----: | ------- | ---------------------- |
+| `S-004` | Senior  | Priority               |
+| `P-005` | PWD     | Priority               |
 | `C-007` | Regular | After priority tickets |
 
 A request can only move along the paths the code allows (`RequestStatus.canTransitionTo`), so it can never jump to a wrong state:
 
-| Status | What it means |
-|---|---|
-| ⏳ **Waiting** | In line, not called yet |
-| 🛠️ **Processing** | The secretary is working on it |
-| ✋ **On hold** | Something needs fixing; the hold reason tells the resident what |
-| ✍️ **For signature** | Forwarded to the captain |
-| 📦 **Ready** | Signed and ready for release |
-| ✅ **Released** | Handed over to the resident |
-| 🚫 **Skipped** | The resident did not show up when called |
+| Status               | What it means                                                   |
+| -------------------- | --------------------------------------------------------------- |
+| ⏳ **Waiting**       | In line, not called yet                                         |
+| 🛠️ **Processing**    | The secretary is working on it                                  |
+| ✋ **On hold**       | Something needs fixing; the hold reason tells the resident what |
+| ✍️ **For signature** | Forwarded to the captain                                        |
+| 📦 **Ready**         | Signed and ready for release                                    |
+| ✅ **Released**      | Handed over to the resident                                     |
+| 🚫 **Skipped**       | The resident did not show up when called                        |
 
 <p align="center"><img src="design/readme/divider.svg" alt="" width="100%"></p>
 
 ## ✨ What It Does
 
-| For | What you can do |
-|---|---|
-| 📱 **Residents** | Request a document in a few steps, get a ticket and QR code on your own phone, watch the status update live, find your ticket again later |
-| 🗂️ **Secretary** | Call the next ticket, verify details, record payment (and undo it at the counter if it was a mistake), put a request on hold (with a reason), skip no-shows, forward to the captain, release the document |
-| 🖋️ **Captain** | See everything waiting for a signature, sign one or sign all, or return a request with a note |
-| 📺 **Barangay hall** | A TV board at `/display` shows which ticket is being served |
-| 🔐 **Security** | Staff sign in with a Staff ID, roles decide what each person may do, and a Staff ID locks for 10 minutes after 5 wrong passwords |
-| 📊 **Reports** | Download the day's requests as a CSV from the staff page |
+| For                  | What you can do                                                                                                                                                                                           |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 📱 **Residents**     | Request a document in a few steps, get a ticket and QR code on your own phone, watch the status update live, find your ticket again later                                                                 |
+| 🗂️ **Secretary**     | Call the next ticket, verify details, record payment (and undo it at the counter if it was a mistake), put a request on hold (with a reason), skip no-shows, forward to the captain, release the document |
+| 🖋️ **Captain**       | See everything waiting for a signature, sign one or sign all, or return a request with a note                                                                                                             |
+| 📺 **Barangay hall** | A TV board at `/display` shows which ticket is being served                                                                                                                                               |
+| 🔐 **Security**      | Staff sign in with a Staff ID, roles decide what each person may do, and a Staff ID locks for 10 minutes after 5 wrong passwords                                                                          |
+| 📊 **Reports**       | Download the day's requests as a CSV from the staff page                                                                                                                                                  |
 
 ### 📺 On the Barangay TV
 
@@ -87,12 +87,12 @@ A request can only move along the paths the code allows (`RequestStatus.canTrans
 
 ## 🧬 OOP, Where You Can Actually See It
 
-| Pillar | Where you can see it |
-|---|---|
-| **Abstraction** | `Document`, `Person` and `StaffMember` are abstract. The pages only talk to the `RequestQueue` interface and never see how the queue works inside. `RequestStorage` and `Payable` are interfaces too. |
-| **Inheritance** | `Resident` and `StaffMember` extend `Person`. `BarangaySecretary` and `BarangayCaptain` extend `StaffMember`. `BarangayClearance`, `CertificateOfIndigency` and `CertificateOfResidency` extend `Document`. |
-| **Polymorphism** | Each document overrides `getFee(Purpose)` and its requirements, and each staff subclass decides which `StaffAction`s it may do, so the rest of the code never asks "which kind is it?". `RequestStorage` is saved by `JpaRequestStorage` (H2 / PostgreSQL) or `InMemoryRequestStorage` (tests). |
-| **Encapsulation** | The queue state stays inside `RequestQueueService`. Status changes go through `RequestStatus.canTransitionTo`, so a request can never reach an invalid state. |
+| Pillar            | Where you can see it                                                                                                                                                                                                                                                                            |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Abstraction**   | `Document`, `Person` and `StaffMember` are abstract. The pages only talk to the `RequestQueue` interface and never see how the queue works inside. `RequestStorage` and `Payable` are interfaces too.                                                                                           |
+| **Inheritance**   | `Resident` and `StaffMember` extend `Person`. `BarangaySecretary` and `BarangayCaptain` extend `StaffMember`. `BarangayClearance`, `CertificateOfIndigency` and `CertificateOfResidency` extend `Document`.                                                                                     |
+| **Polymorphism**  | Each document overrides `getFee(Purpose)` and its requirements, and each staff subclass decides which `StaffAction`s it may do, so the rest of the code never asks "which kind is it?". `RequestStorage` is saved by `JpaRequestStorage` (H2 / PostgreSQL) or `InMemoryRequestStorage` (tests). |
+| **Encapsulation** | The queue state stays inside `RequestQueueService`. Status changes go through `RequestStatus.canTransitionTo`, so a request can never reach an invalid state.                                                                                                                                   |
 
 <p align="center"><img src="design/readme/divider.svg" alt="" width="100%"></p>
 
@@ -115,9 +115,9 @@ A request can only move along the paths the code allows (`RequestStatus.canTrans
 -->
 
 <p align="center">
-  <img src="design/readme/team/isaac.svg" alt="Isaac — Core, Queue & Storage" width="280">
-  <img src="design/readme/team/carryl.svg" alt="Carryl — Resident Pages & TV Board" width="280">
-  <img src="design/readme/team/precious.svg" alt="Precious — Staff, Captain & Security" width="280">
+  <img src="design/readme/team/isaac.svg" width="32%" alt="Isaac: Core, Queue and Storage">
+  <img src="design/readme/team/carryl.svg" width="32%" alt="Carryl: Resident Pages and TV Board">
+  <img src="design/readme/team/precious.svg" width="32%" alt="Precious: Staff, Captain and Security">
 </p>
 
 <p align="center"><img src="design/readme/divider.svg" alt="" width="100%"></p>
@@ -130,12 +130,12 @@ A request can only move along the paths the code allows (`RequestStatus.canTrans
 
 Open <http://localhost:8080>.
 
-| Page | Address |
-|---|---|
-| Resident home | `/` |
-| TV board | `/display` |
-| Staff login | `/login` |
-| Secretary desk | `/staff` |
+| Page           | Address    |
+| -------------- | ---------- |
+| Resident home  | `/`        |
+| TV board       | `/display` |
+| Staff login    | `/login`   |
+| Secretary desk | `/staff`   |
 | Captain's list | `/captain` |
 
 Dev staff logins (development only): `SEC-001` / `secretary123`, `CAP-001` / `captain123`. The H2 console is at `/h2-console` (JDBC URL `jdbc:h2:file:./data/pilago`).
@@ -170,10 +170,10 @@ src/main/java/com/queupid/pilago/
 
 <br>
 
-| Part | Owner | Folders |
-|---|---|---|
-| 1 · Core and queue engine | Isaac | `model/`, `exception/`, `service/`, `storage/`, `config/` (not `SecurityConfig`), `messages.properties`, `pom.xml`, `.github/` |
-| 2 · Resident pages and TV board | Carryl | `web/resident/`, `web/display/`, `templates/resident/`, `templates/display/`, `templates/fragments/`, `templates/layout.html`, `static/`, `messages_resident.properties` |
+| Part                            | Owner    | Folders                                                                                                                                                                                                                                |
+| ------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 · Core and queue engine       | Isaac    | `model/`, `exception/`, `service/`, `storage/`, `config/` (not `SecurityConfig`), `messages.properties`, `pom.xml`, `.github/`                                                                                                         |
+| 2 · Resident pages and TV board | Carryl   | `web/resident/`, `web/display/`, `templates/resident/`, `templates/display/`, `templates/fragments/`, `templates/layout.html`, `static/`, `messages_resident.properties`                                                               |
 | 3 · Staff, captain and security | Precious | `web/staff/`, `web/captain/`, `config/SecurityConfig.java`, `exception/GlobalExceptionHandler.java`, `templates/staff/`, `templates/captain/`, `templates/auth/`, `templates/error/`, `messages_staff.properties`, `src/test/.../web/` |
 
 All packages live under `src/main/java/com/queupid/pilago/`.
@@ -246,6 +246,7 @@ The app runs on [Render](https://render.com)'s free plan from the `Dockerfile`, 
    - `DATABASE_URL` = `jdbc:postgresql://ep-xxxx.ap-southeast-1.aws.neon.tech/neondb?sslmode=require`
    - `DATABASE_USERNAME` = `USER`
    - `DATABASE_PASSWORD` = `PASSWORD`
+
 2. **Render:** choose New → Blueprint, pick this repository, and Render reads `render.yaml`. Fill in:
    - the three database values
    - `SECRETARY_PASSWORD` and `CAPTAIN_PASSWORD`: the first staff passwords, choose strong ones

@@ -26,8 +26,16 @@ if not img.exists():
 mime = mimetypes.guess_type(img.name)[0] or "image/png"
 data = base64.b64encode(img.read_bytes()).decode()
 # the arch window is x=60..240, y=62..252; the picture sits inside it and is clipped to the arch
-tag = (f'<image x="74" y="88" width="152" height="160" preserveAspectRatio="xMidYMid meet" '
-       f'style="image-rendering:pixelated" href="data:{mime};base64,{data}"/>')
+tag = (
+    '<path d="M72 252 V152 A78 78 0 0 1 228 152 V252" fill="none" stroke="#ff5c7a" '
+    'stroke-width="2" stroke-dasharray="7 6"><animate attributeName="stroke-dashoffset" '
+    'values="0;-26" dur="1.4s" repeatCount="indefinite"/></path>'
+    '<g><animateTransform attributeName="transform" type="translate" '
+    'values="0 0;0 -5;0 0" dur="1.8s" begin="0s" repeatCount="indefinite"/>'
+    f'<image x="74" y="88" width="152" height="160" preserveAspectRatio="xMidYMid meet" '
+    f'style="image-rendering:pixelated" href="data:{mime};base64,{data}"/>'
+    '</g>'
+)
 
 svg = card.read_text(encoding="utf-8")
 new, n = re.subn(r"<!--SLOT:START-->.*?<!--SLOT:END-->", lambda _: f"<!--SLOT:START-->{tag}<!--SLOT:END-->", svg, flags=re.S)
