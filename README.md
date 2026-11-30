@@ -83,7 +83,7 @@ A request can only move along the paths the code allows (`RequestStatus.canTrans
 | :---: | :---: |
 | <img src="design/readme/screens/resident-landing.png" width="100%" alt="Resident landing page"> | <img src="design/readme/screens/request-steps.png" width="100%" alt="Request a document, step by step"> |
 
-| Ticket and QR Code | TV Board |
+| Ticket | TV Board |
 | :---: | :---: |
 | <img src="design/readme/screens/resident-ticket.png" width="100%" alt="Resident ticket with QR code"> | <img src="design/readme/screens/tv-board.png" width="100%" alt="TV board showing the ticket being served"> |
 
