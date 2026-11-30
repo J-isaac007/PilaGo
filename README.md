@@ -81,11 +81,11 @@ A request can only move along the paths the code allows (`RequestStatus.canTrans
 
 | Resident Landing | Request Steps |
 | :---: | :---: |
-| <img src="design/readme/screens/resident-landing.png" width="100%" alt="Resident landing page"> | <img src="design/readme/screens/request-steps.png" width="100%" alt="Request a document, step by step"> |
+| <img src="design/readme/screens/resident-landing.png" width="100%" alt="Resident landing page"> | <img src="design/readme/screens/request-steps.png" width="100%" alt="Request step 1: choose a document and purpose"> |
 
 | Ticket | TV Board |
 | :---: | :---: |
-| <img src="design/readme/screens/resident-ticket.png" width="100%" alt="Resident ticket with QR code"> | <img src="design/readme/screens/tv-board.png" width="100%" alt="TV board showing the ticket being served"> |
+| <img src="design/readme/screens/resident-ticket.png" width="100%" alt="Resident ticket C-009, waiting in line"> | <img src="design/readme/screens/tv-board.png" width="100%" alt="TV board showing the ticket being served"> |
 
 | Secretary Desk | Captain's Signing List |
 | :---: | :---: |
