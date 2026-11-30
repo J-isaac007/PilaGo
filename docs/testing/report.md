@@ -4,7 +4,8 @@
 - Where: the live Render site, https://pilago.onrender.com
 - When: 25 November 2026, about 4:00 to 5:00 AM, Philippine time
 - Scope: resident → secretary → captain → secretary release, plus rules, security, report and phone look
-- Overall result: Not finished. Problems were found (section 3). Isaac fixed all three on 29 November 2026 (with automated tests), so the retest in section 4 is still to do on Render.
+- Retest: 30 November 2026, on Render, after Isaac's fixes of 29 November 2026
+- Overall result: Pass, with one known problem. The three problems from 25 November are fixed and now pass. The retest found one new problem: the captain's page does not update by itself, so it has to be reloaded to show new or changed tickets (problem 4 in section 3, also in section 5).
 
 ## 1. Devices used
 
@@ -19,16 +20,16 @@ Accounts used: the team's staff accounts (SEC-001 and CAP-001) and made-up resid
 
 A. Can everyone open it?
 - T1, site opens on a phone over mobile data: Pass. The first load took 93 seconds because Render's free plan puts the site to sleep when nobody uses it. Open the site a few minutes before a demo.
-- T2, display board opens: not recorded on 25 November; run it in the retest (section 4).
+- T2, display board opens: Pass (retest, 30 November).
 - T3, both staff can log in: Pass. The secretary reached the dashboard and the captain reached For signature.
 
 B. The main flow
-- T4 to T6: not recorded on 25 November; run them in the retest (section 4).
-- T7, secretary processes and forwards: **Fail** (problem 1 below).
-- T8, captain's For signature list: **Fail** (problem 2 below).
-- T9, secretary's Ready for release list: **Fail** (problem 3 below).
+- T4 to T6: Pass (retest, 30 November).
+- T7, secretary processes and forwards: **Fail** on 25 November (problem 1 below); **Pass** in the retest on 30 November.
+- T8, captain's For signature list: **Fail** on 25 November (problem 2 below); **Pass** in the retest, but the page must be reloaded to show new tickets (problem 4 below).
+- T9, secretary's Ready for release list: **Fail** on 25 November (problem 3 below); **Pass** in the retest on 30 November.
 
-C to F (T10 to T27): not recorded on 25 November; run them in the retest (section 4) and write the results here.
+C to F (T10 to T27): Pass (retest, 30 November).
 
 Earlier local checks (localhost, 23 November):
 - Resident → secretary → captain → release in separate browser sessions: Pass.
@@ -51,9 +52,13 @@ Status: fixed on 29 November: Senior and PWD first, then by ticket number, the s
 Expected: Senior and PWD tickets are at the top of the list. What happened: the same problem; the list followed the order the tickets were issued.
 Status: fixed on 29 November (same change as problem 2). Covered by the same automated test.
 
-## 4. Retest after the fixes are merged and deployed
+**4. Captain's page: new tickets only show after a reload**
+Expected: when the secretary forwards a ticket, it appears on the captain's For signature list by itself, like the secretary's dashboard, which refreshes every 5 seconds. What happened: the captain's page stays as it was until it is reloaded. A ticket the secretary just forwarded does not show, and a ticket that was returned or signed stays on the list, until the captain reloads the page (pull down on the phone, or the reload button).
+Status: not fixed. Workaround: reload the captain's page before signing, and during a demo. Only the page's own buttons (Sign, Return, Sign all) reload it for you.
 
-Repeat these on Render, then change the result above to Pass or Fail:
+## 4. Retest after the fixes are merged and deployed (done on 30 November 2026)
+
+Result: all of these passed on Render, except for the reload problem in section 3 (problem 4). The list is kept so the test can be repeated:
 - T2, T4 to T6 and T10 to T27 from the test sheet (not recorded on 25 November).
 - T7: record a payment, then undo it; the page stays at the payment box, and "Payment undone by" shows who did it. After Forward, the payment can no longer be undone.
 - T8 and T9: forward or sign one regular ticket and one Senior or PWD ticket; the Senior or PWD ticket is on top.
@@ -79,3 +84,4 @@ Extra tests from the QA review (add these to the sheet as T28 onward):
 - The duplicate check compares names only, so "Ana  Santos" with two spaces gets past it, and two different residents with the same name block each other.
 - Tickets not finished by midnight disappear from the staff screens, because the app loads only today's tickets.
 - The first visit to the Render site can take over a minute.
+- The captain's page does not refresh by itself. Reload it to see new or changed tickets (problem 4 in section 3).
