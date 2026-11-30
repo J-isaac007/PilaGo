@@ -77,6 +77,20 @@ A request can only move along the paths the code allows (`RequestStatus.canTrans
 | 🔐 **Security**      | Staff sign in with a Staff ID, roles decide what each person may do, and a Staff ID locks for 10 minutes after 5 wrong passwords                                                                          |
 | 📊 **Reports**       | Download the day's requests as a CSV from the staff page                                                                                                                                                  |
 
+## 📸 Sample Output
+
+| Resident Landing | Request Steps |
+| :---: | :---: |
+| <img src="design/readme/screens/resident-landing.png" width="100%" alt="Resident landing page"> | <img src="design/readme/screens/request-steps.png" width="100%" alt="Request step 1: choose a document and purpose"> |
+
+| Ticket | TV Board |
+| :---: | :---: |
+| <img src="design/readme/screens/resident-ticket.png" width="100%" alt="Resident ticket C-009, waiting in line"> | <img src="design/readme/screens/tv-board.png" width="100%" alt="TV board showing the ticket being served"> |
+
+| Secretary Desk | Captain's Signing List |
+| :---: | :---: |
+| <img src="design/readme/screens/staff-desk.png" width="100%" alt="Secretary desk"> | <img src="design/readme/screens/captain-list.png" width="100%" alt="Captain's signing list"> |
+
 ### 📺 On the Barangay TV
 
 <p align="center">
