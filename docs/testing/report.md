@@ -5,7 +5,7 @@
 - When: 25 November 2026, about 4:00 to 5:00 AM, Philippine time
 - Scope: resident → secretary → captain → secretary release, plus rules, security, report and phone look
 - Retest: 30 November 2026, on Render, after Isaac's fixes of 29 November 2026
-- Overall result: Pass, with one known problem. The three problems from 25 November are fixed and now pass. The retest found one new problem: the captain's page does not update by itself, so it has to be reloaded to show new or changed tickets (problem 4 in section 3, also in section 5).
+- Overall result: Pass. The three problems from 25 November are fixed and now pass. The retest found one new problem: the captain's page did not update by itself (problem 4 in section 3). Isaac fixed it on 2 December 2026; check it once more on Render after it is deployed (section 4).
 
 ## 1. Devices used
 
@@ -26,7 +26,7 @@ A. Can everyone open it?
 B. The main flow
 - T4 to T6: Pass (retest, 30 November).
 - T7, secretary processes and forwards: **Fail** on 25 November (problem 1 below); **Pass** in the retest on 30 November.
-- T8, captain's For signature list: **Fail** on 25 November (problem 2 below); **Pass** in the retest, but the page must be reloaded to show new tickets (problem 4 below).
+- T8, captain's For signature list: **Fail** on 25 November (problem 2 below); **Pass** in the retest, but the page had to be reloaded to show new tickets (problem 4 below, fixed on 2 December).
 - T9, secretary's Ready for release list: **Fail** on 25 November (problem 3 below); **Pass** in the retest on 30 November.
 
 C to F (T10 to T27): Pass (retest, 30 November).
@@ -36,7 +36,7 @@ Earlier local checks (localhost, 23 November):
 - Login lock after 5 wrong passwords: Pass, and the automated test covers the 5th failure and the unlock after 10 minutes. Now merged.
 - CSV report: downloads, a name with a comma stays in one column. Now merged. Excel or Google Sheets check: still to do.
 
-Automated tests (`.\mvnw.cmd verify` in the PilaGo folder): 94 tests, 0 failures on 29 November 2026, after the fixes below. The same tests run on GitHub for every pull request.
+Automated tests (`.\mvnw.cmd verify` in the PilaGo folder): 95 tests, 0 failures on 2 December 2026, after the fixes below. The same tests run on GitHub for every pull request.
 
 ## 3. Problems found
 
@@ -54,11 +54,12 @@ Status: fixed on 29 November (same change as problem 2). Covered by the same aut
 
 **4. Captain's page: new tickets only show after a reload**
 Expected: when the secretary forwards a ticket, it appears on the captain's For signature list by itself, like the secretary's dashboard, which refreshes every 5 seconds. What happened: the captain's page stays as it was until it is reloaded. A ticket the secretary just forwarded does not show, and a ticket that was returned or signed stays on the list, until the captain reloads the page (pull down on the phone, or the reload button).
-Status: not fixed. Workaround: reload the captain's page before signing, and during a demo. Only the page's own buttons (Sign, Return, Sign all) reload it for you.
+Status: fixed on 2 December. The captain's list now refreshes itself every 5 seconds, like the secretary's dashboard ("Auto-refresh every 5 s" under the heading). It waits while the Return dialog is open, so a half-typed note is not lost, and an open details panel stays open. Covered by an automated test; checked locally (a forwarded ticket appeared within 5 seconds without a reload).
 
 ## 4. Retest after the fixes are merged and deployed (done on 30 November 2026)
 
-Result: all of these passed on Render, except for the reload problem in section 3 (problem 4). The list is kept so the test can be repeated:
+Result: all of these passed on Render, except for the reload problem in section 3 (problem 4, fixed afterwards on 2 December). The list is kept so the test can be repeated:
+- Problem 4 (after the 2 December deploy): keep the captain's page open on Phone 2, forward a ticket from Laptop A; it appears within about 5 seconds without a reload. Open the Return dialog and type a note; the list does not refresh until the dialog is closed.
 - T2, T4 to T6 and T10 to T27 from the test sheet (not recorded on 25 November).
 - T7: record a payment, then undo it; the page stays at the payment box, and "Payment undone by" shows who did it. After Forward, the payment can no longer be undone.
 - T8 and T9: forward or sign one regular ticket and one Senior or PWD ticket; the Senior or PWD ticket is on top.
@@ -84,4 +85,3 @@ Extra tests from the QA review (add these to the sheet as T28 onward):
 - The duplicate check compares names only, so "Ana  Santos" with two spaces gets past it, and two different residents with the same name block each other.
 - Tickets not finished by midnight disappear from the staff screens, because the app loads only today's tickets.
 - The first visit to the Render site can take over a minute.
-- The captain's page does not refresh by itself. Reload it to see new or changed tickets (problem 4 in section 3).

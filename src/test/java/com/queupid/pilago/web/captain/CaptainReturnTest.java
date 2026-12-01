@@ -75,6 +75,24 @@ class CaptainReturnTest {
     }
 
     @Test
+    void theListRefreshesItselfAndShowsNewlyForwardedTickets() throws Exception {
+        // the full page loads htmx and asks for itself again every 5 s, keeping the open details panel
+        mvc.perform(get("/captain").param("view", "S-004").with(CAPTAIN))
+                .andExpect(content().string(containsString("htmx.min.js")))
+                .andExpect(content().string(containsString("hx-trigger=\"every 5s")))
+                .andExpect(content().string(containsString("hx-get=\"/captain?view=S-004\"")));
+
+        // the secretary forwards C-003 (at the counter in the sample day) while the captain's page is open
+        mvc.perform(post("/staff/request/C-003/forward").with(SECRETARY).with(csrf()));
+
+        // the next refresh returns only the list, now with C-003, and the details panel is still open
+        String refresh = mvc.perform(get("/captain").param("view", "S-004").header("HX-Request", "true").with(CAPTAIN))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertThat(refresh).doesNotContain("<html").contains("id=\"board\"").contains("C-003").contains("S-004 details");
+    }
+
+    @Test
     void theSecretaryCannotReturnARequest() throws Exception {
         mvc.perform(post("/captain/return/S-004").with(SECRETARY).with(csrf())
                         .param("reason", "WRONG_DETAILS"))
