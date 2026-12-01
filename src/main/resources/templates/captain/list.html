@@ -1,18 +1,23 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-  <head th:replace="~{staff/fragments :: head('For signature', false)}"></head>
+  <head th:replace="~{staff/fragments :: head('For signature', true)}"></head>
   <body class="pg-root">
     <header th:replace="~{staff/fragments :: header}"></header>
 
-    <!-- S4 / S11 · For signature, S4B / S11b · Return to secretary, S5 / S12 · Nothing to sign -->
+    <!-- S4 / S11 · For signature, S4B / S11b · Return to secretary, S5 / S12 · Nothing to sign.
+         The list refreshes every 5 s (like the secretary's dashboard), except while a dialog is open,
+         so newly forwarded tickets appear and signed or returned ones disappear by themselves. -->
     <main class="st-page">
-      <div class="st-layout" th:style="${selected == null} ? 'grid-template-columns: 1fr' : ''">
+      <div id="board" class="st-layout" th:fragment="board" th:style="${selected == null} ? 'grid-template-columns: 1fr' : ''"
+           th:attr="hx-get=${selected != null} ? @{/captain(view=${selected.ticketNumber})} : @{/captain}"
+           hx-trigger="every 5s [!document.querySelector('dialog[open]')]" hx-swap="outerHTML">
         <div class="st-main">
           <div class="st-sign-head">
             <div>
               <h1 th:text="${@bi.t('status.for-signature')}">For signature</h1>
               <p class="pg-secondary" th:unless="${requests.isEmpty()}"
                  th:text="${@bi.t('captain.count', requests.size())}">4 requests ready to sign</p>
+              <p class="pg-muted" th:text="${@bi.t('staff.auto-refresh')}">Auto-refresh every 5 s</p>
             </div>
             <form th:if="${requests.size() > 1}" th:action="@{/captain/sign-all}" method="post">
               <button class="pg-btn pg-btn--secondary" type="submit" th:text="${@bi.t('captain.sign-all', requests.size())}">Sign all (4)</button>

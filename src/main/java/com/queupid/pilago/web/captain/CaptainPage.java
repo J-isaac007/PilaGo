@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
@@ -27,7 +28,8 @@ import com.queupid.pilago.web.staff.CurrentStaff;
  * The captain's page (S4 / S5 / S11 / S12).
  *
  * <pre>
- * GET  /captain               requests waiting for a signature; ?view=S-004 opens the details panel
+ * GET  /captain               requests waiting for a signature; ?view=S-004 opens the details panel;
+ *                             refreshes itself every 5 s (htmx gets only the list fragment)
  * POST /captain/sign/{ticket} FOR_SIGNATURE → READY
  * POST /captain/sign-all      sign every request in the list
  * POST /captain/return/{ticket}  FOR_SIGNATURE → ON_HOLD, with a reason (and a note for "Other")
@@ -52,15 +54,20 @@ public class CaptainPage {
         return current.get(principal);
     }
 
+    /**
+     * The list. The page refreshes itself every 5 s with htmx (header {@code HX-Request}); then only the
+     * list and details panel are sent back, not the whole page.
+     */
     @GetMapping
-    public String list(@RequestParam(required = false) String view, Principal principal, Model model) {
+    public String list(@RequestParam(required = false) String view,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Principal principal, Model model) {
         current.require(principal, StaffAction.VIEW_FOR_SIGNATURE);
         List<Request> toSign = queue.getForSignature();
         model.addAttribute("requests", toSign);
         model.addAttribute("returnReasons", HoldReason.returnReasons());
         model.addAttribute("selected", view == null ? null
                 : toSign.stream().filter(r -> r.getTicketNumber().equalsIgnoreCase(view)).findFirst().orElse(null));
-        return "captain/list";
+        return htmx != null ? "captain/list :: board" : "captain/list";
     }
 
     @PostMapping("/sign/{ticket}")
